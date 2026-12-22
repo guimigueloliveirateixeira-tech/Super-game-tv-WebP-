@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Super Game TV — Cidade 3D Integrada 1.8.0</title>
+<link rel="stylesheet" href="estilos.css"></head><body>
+<header class="top"><div class="brand">🌟 SUPER GAME TV · CIDADE 3D 1.8.0</div><button class="btn primary" onclick="openHub()">☰ Tudo do Super Game</button><div class="stats"><span class="pill">🪙 <b id="coins">120</b></span><span class="pill">🎒 <b id="goods">0</b></span></div></header>
+<main class="layout"><section class="world"><div class="tag">📍 Cidade Super Game <span id="zone">· Praça Gigante</span></div><div id="game" aria-label="Cidade 3D jogável"></div></section>
+<aside class="side">
+<section class="card"><h3>🗺️ Explorar a cidade</h3><div class="actions"><button class="btn primary" onclick="go('Praça Gigante')">🏛️ Praça</button><button class="btn" onclick="go('Parque')">🌳 Parque</button><button class="btn" onclick="go('Bairro das Casas')">🏡 Casas</button><button class="btn" onclick="go('Quintas')">🚜 Quintas</button></div><button class="btn wide" onclick="openFriends()">🧑‍🤝‍🧑 Onde estão os meus amigos?</button></section>
+<section class="card"><h3>🏪 Serviços</h3><div class="actions"><button class="btn" onclick="sell()">🧺 Vender produtos</button><button class="btn" onclick="orders()">📦 Pedidos</button><button class="btn" onclick="talk()">💬 Conversar</button><button class="btn" onclick="decorate()">🪴 Minha casa</button></div></section>
+<section class="card"><h3>🎮 Controlar personagem</h3><div class="small">Usa as setas para passear pela cidade.</div><div class="dpad"><span class="empty"></span><button class="btn" data-move="up">⬆️</button><span class="empty"></span><button class="btn" data-move="left">⬅️</button><button class="btn" data-move="down">⬇️</button><button class="btn" data-move="right">➡️</button></div></section>
+<section class="card"><h3>📣 O que está a acontecer?</h3><div class="log" id="log">Bem-vindo! Explora a praça e visita os diferentes bairros.</div><div class="footer">Demonstração local · os amigos apresentados são personagens de exemplo.</div></section>
+</aside></main>
+<div class="modal" id="modal"><div class="dialog"><button class="btn close" onclick="closeModal()">Fechar ✕</button><div id="modalBody"></div></div></div>
+<script type="module" src="ligacao.js"></script></body></html>

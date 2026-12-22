@@ -1,0 +1,9 @@
+SUPER GAME TV 1.8.0 — FICHEIROS SEPARADOS
+
+1. Mantém os cinco ficheiros na mesma pasta.
+2. Abre index.html para iniciar o jogo.
+3. Para publicar no GitHub Pages, envia os cinco ficheiros para a raiz do mesmo repositório.
+4. O ficheiro ligacao.js importa funcoes.js; index.html carrega estilos.css e ligacao.js.
+5. É necessária Internet para carregar o motor 3D Three.js a partir da CDN.
+
+Nota: funcionalidades de perfil/mensagens/grupos são locais neste navegador. Não existe ainda multijogador real nem contas online.
