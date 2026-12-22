@@ -1,0 +1,171 @@
+box-sizing:border-box}
+body{margin:0;background:#10172b;color:white;font-family:Arial,sans-serif}
+header{padding:16px;text-align:center;background:#263d75<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Game TV 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10172b;color:white;font-family:Arial,sans-serif}
+header{padding:16px;text-align:center;background:#263d75}
+header h1{margin:0;color:#ffe66d}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:#172341}
+button{border:0;border-radius:12px;padding:12px;background:#4779df;color:white;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.96)}
+main{padding:14px;max-width:1000px;margin:auto}
+.panel{background:#202f50;border-radius:16px;padding:15px;margin-bottom:14px}
+#game{width:100%;height:420px;display:block;background:linear-gradient(#70c5ed 0 55%,#5ba75b 55%);border-radius:16px;touch-action:none}
+.stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:8px}
+.stat{background:#354a75;padding:10px;border-radius:10px}
+#message{min-height:30px;color:#ffe66d}
+.controls{display:grid;grid-template-columns:repeat(3,65px);justify-content:center;gap:7px;margin-top:12px}
+.controls button{height:55px;font-size:20px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#aab8d5}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌟 SUPER GAME TV 2.0</h1>
+<p>O teu universo de aventuras!</p>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 Início</button>
+<button onclick="show('world')">🌍 Mundo</button>
+<button onclick="show('missions')">⭐ Missões</button>
+<button onclick="show('shop')">🛍️ Loja</button>
+<button onclick="show('inventory')">🎒 Mochila</button>
+</nav>
+
+<main>
+<section id="home" class="panel">
+<h2>Bem-vindo ao Super Game TV!</h2>
+<p>Explora a cidade, visita a quinta, ganha moedas e descobre aventuras.</p>
+<div class="stats">
+<div class="stat">🪙 Moedas: <span id="coins">100</span></div>
+<div class="stat">⭐ Estrelas: <span id="stars">0</span></div>
+<div class="stat">🎒 Objetos: <span id="items">0</span></div>
+</div>
+<br>
+<button onclick="show('world')">Começar a jogar!</button>
+</section>
+
+<section id="world" class="panel hidden">
+<h2>🌍 O teu mundo 3D de aventura</h2>
+<p>Explora a cidade com os controlos. Esta versão utiliza uma vista de aventura 2D.</p>
+<canvas id="game" width="900" height="420"></canvas>
+<div class="controls">
+<span></span><button onclick="move(0,-1)">⬆️</button><span></span>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="collect()">⭐</button>
+<button onclick="move(1,0)">➡️</button>
+<span></span><button onclick="move(0,1)">⬇️</button><span></span>
+</div>
+<p id="message">Explora o mundo e encontra estrelas!</p>
+<div class="menu">
+<button onclick="visit('Praça')">⛲ Praça</button>
+<button onclick="visit('Parque')">🌳 Parque</button>
+<button onclick="visit('Quinta')">🐄 Quinta</button>
+<button onclick="visit('Mercado')">🏪 Mercado</button>
+<button onclick="visit('Bairro')">🏡 Bairro</button>
+</div>
+</section>
+
+<section id="missions" class="panel hidden">
+<h2>⭐ Missões</h2>
+<p>Completa atividades para ganhar prémios.</p>
+<button onclick="mission('Explorar a cidade')">Explorar a cidade — 10 moedas</button>
+<button onclick="mission('Visitar a quinta')">Visitar a quinta — 15 moedas</button>
+<button onclick="mission('Encontrar estrelas')">Encontrar estrelas — 1 estrela</button>
+</section>
+
+<section id="shop" class="panel hidden">
+<h2>🛍️ Loja</h2>
+<p>Usa as tuas moedas para comprar objetos.</p>
+<button onclick="buy('Chapéu',30)">🎩 Chapéu — 30 moedas</button>
+<button onclick="buy('Mochila',50)">🎒 Mochila — 50 moedas</button>
+<button onclick="buy('Animal de estimação',70)">🐶 Animal — 70 moedas</button>
+</section>
+
+<section id="inventory" class="panel hidden">
+<h2>🎒 A minha mochila</h2>
+<ul id="inventoryList"><li>A mochila está vazia.</li></ul>
+</section>
+</main>
+
+<footer>Super Game TV 2.0 · Um universo de aventuras</footer>
+
+<script>
+let coins=100,stars=0,items=[],x=450,y=210;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const locations=["Praça","Parque","Quinta","Mercado","Bairro"];
+let current="Praça";
+
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="world")draw();
+}
+function update(){
+document.getElementById("coins").textContent=coins;
+document.getElementById("stars").textContent=stars;
+document.getElementById("items").textContent=items.length;
+document.getElementById("inventoryList").innerHTML=items.length?items.map(i=>"<li>"+i+"</li>").join(""):"<li>A mochila está vazia.</li>";
+}
+function draw(){
+ctx.clearRect(0,0,900,420);
+ctx.fillStyle="#70c5ed";ctx.fillRect(0,0,900,230);
+ctx.fillStyle="#5ba75b";ctx.fillRect(0,230,900,190);
+ctx.fillStyle="#d6b77a";ctx.fillRect(0,290,900,35);
+ctx.fillStyle="#fff";ctx.font="22px Arial";
+ctx.fillText("SUPER GAME TV",20,35);
+locations.forEach((v,i)=>{
+let px=90+i*175;
+ctx.fillStyle=["#e7a74b","#338e51","#b17c42","#db7650","#8e77cc"][i];
+ctx.fillRect(px,150,90,90);
+ctx.fillStyle="white";ctx.font="15px Arial";
+ctx.fillText(v,px,135);
+});
+ctx.fillStyle="#ffdf45";
+ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#25375a";ctx.fillRect(x-9,y+10,18,22);
+ctx.fillStyle="white";ctx.font="14px Arial";
+ctx.fillText("Tu",x-9,y-22);
+}
+function move(dx,dy){
+x=Math.max(20,Math.min(880,x+dx*20));
+y=Math.max(60,Math.min(390,y+dy*20));
+draw();
+}
+function collect(){
+coins+=5;stars++;
+document.getElementById("message").textContent="Encontraste uma estrela! +5 moedas e +1 estrela.";
+update();
+}
+function visit(place){
+current=place;
+document.getElementById("message").textContent="Estás agora na zona: "+place+". Explora!";
+coins+=2;update();
+}
+function mission(name){
+if(name==="Encontrar estrelas"){
+stars++;coins+=5;
+}else coins+=name==="Explorar a cidade"?10:15;
+document.getElementById("message").textContent="Missão concluída: "+name+"!";
+update();
+}
+function buy(name,cost){
+if(coins<cost){alert("Não tens moedas suficientes!");return;}
+coins-=cost;items.push(name);update();
+alert("Compraste: "+name+"!");
+}
+draw();update();
+</script>
+</body>
+</html>
