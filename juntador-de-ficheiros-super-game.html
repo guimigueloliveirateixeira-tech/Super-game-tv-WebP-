@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juntador de ficheiros — Super Game TV</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101827;color:#f4f7fb;font:16px system-ui, sans-serif;padding:24px}.wrap{max-width:760px;margin:auto}h1{font-size:clamp(25px,5vw,38px)}p{line-height:1.55;color:#cbd5e1}.panel{background:#1b293d;border:1px solid #34465f;border-radius:18px;padding:20px;margin:18px 0}input{display:block;width:100%;padding:14px;background:#0f1b2b;border:1px dashed #7890ae;border-radius:12px;color:white}button{border:0;border-radius:12px;padding:14px 18px;font-weight:700;background:#58d68d;color:#102018;font-size:16px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.muted{font-size:13px;color:#aab8ca}.status{white-space:pre-wrap;color:#b8f5cf;margin-top:12px}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}li{margin:8px 0}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Juntador de ficheiros</h1>
+<p>Esta ferramenta cria um único ficheiro <strong>index.html</strong> a partir dos ficheiros que escolheres. Os ficheiros originais têm de estar no teu dispositivo; esta ferramenta não consegue ir buscar automaticamente ficheiros ao teu GitHub.</p>
+<section class="panel">
+<h2>1. Escolhe os ficheiros do teu jogo</h2>
+<p class="muted">Seleciona em conjunto os ficheiros HTML, CSS e JavaScript do projeto. Se houver imagens, sons ou outros recursos externos, poderão precisar de ser incorporados separadamente.</p>
+<input id="files" type="file" multiple accept=".html,.htm,.css,.js,.mjs,.txt">
+<p id="picked" class="muted">Ainda não escolheste ficheiros.</p>
+</section>
+<section class="panel">
+<h2>2. Criar o ficheiro único</h2>
+<p>O programa junta os estilos CSS e os scripts JavaScript encontrados e reúne o conteúdo das páginas HTML num documento. Guarda também uma cópia do conteúdo original de cada ficheiro dentro do resultado para não perderes o código.</p>
+<div class="row"><button id="build" disabled>Criar e transferir index.html</button></div>
+<div id="status" class="status" role="status"></div>
+</section>
+<p class="muted">Nota: juntar ficheiros automaticamente não garante que um projeto complexo funcione sem ajustes. Caminhos de imagens, módulos JavaScript, bibliotecas externas e páginas com dependências próprias podem precisar de adaptação.</p>
+</main>
+<script>
+const picker=document.getElementById('files'),build=document.getElementById('build'),picked=document.getElementById('picked'),status=document.getElementById('status');
+picker.addEventListener('change',()=>{const fs=[...picker.files];picked.textContent=fs.length?fs.map(f=>f.name).join(' · '):'Ainda não escolheste ficheiros.';build.disabled=!fs.length;status.textContent='';});
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+build.addEventListener('click',async()=>{const fs=[...picker.files];if(!fs.length)return;build.disabled=true;status.textContent='A ler os ficheiros…';try{const entries=await Promise.all(fs.map(async f=>({name:f.name,text:await f.text()})));const html=entries.filter(x=>/\.html?$/i.test(x.name));const css=entries.filter(x=>/\.css$/i.test(x.name));const js=entries.filter(x=>/\.(js|mjs)$/i.test(x.name));const other=entries.filter(x=>!html.includes(x)&&!css.includes(x)&&!js.includes(x));let body='';for(const h of html){const doc=new DOMParser().parseFromString(h.text,'text/html');for(const el of [...doc.body.children])body+=el.outerHTML+'\n';}if(!body)body='<main><h1>Projeto reunido</h1><p>Os ficheiros foram incluídos, mas não foi encontrado conteúdo HTML para mostrar.</p></main>';const styles=css.map(x=>'/* '+x.name.replace(/\*\//g,'')+' */\n'+x.text).join('\n\n');const scripts=js.map(x=>'/* '+x.name.replace(/\*\//g,'')+' */\n'+x.text).join('\n\n');const originals=entries.map(x=>'\n/* ===== '+x.name.replace(/[\r\n]/g,' ')+' ===== */\n'+x.text).join('\n');const result='<!doctype html>\n<html lang="pt-PT">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Projeto reunido</title>\n<style>\n'+styles+'\n</style>\n</head>\n<body>\n'+body+'\n<script>\n'+scripts+'\n<'+ '/script>\n<!-- Cópias dos ficheiros originais para referência; não são executadas.\n'+esc(originals).replace(/-->/g,'--&gt;')+'\n-->\n</body>\n</html>';const blob=new Blob([result],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='Ficheiro index.html criado. Confirma o resultado no navegador; projetos com dependências podem precisar de ajustes.';}catch(e){status.textContent='Não foi possível criar o ficheiro: '+e.message;}finally{build.disabled=false;}});
+</script></body></html>
